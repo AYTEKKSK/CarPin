@@ -26,13 +26,9 @@ struct CarPinIntent: WidgetConfigurationIntent {
     @Parameter(title: "3. Uygulama")
     var third: CarPinAppEntity?
 
-    static var parameterSummary: some ParameterSummary {
-        Summary("Sabit uygulamalar") {
-            $first
-            $second
-            $third
-        }
-    }
+    // parameterSummary, opsiyonel parametrelerde derleyici tarafından
+    // "ValueType could not be inferred" hatasi veriyordu; widget ayar ekrani
+    // parametreleri yine de tek tek listeler.
 }
 
 struct CarPinAppEntity: AppEntity, Identifiable {
@@ -92,7 +88,7 @@ struct CarPinEntry: TimelineEntry {
 
 struct CarPinProvider: AppIntentTimelineProvider {
     func placeholder(in context: Context) -> CarPinEntry {
-        CarPinEntry(date: Date(), slots: defaultSlots)
+        CarPinEntry(date: Date(), slots: Self.defaultSlots)
     }
 
     func snapshot(for configuration: CarPinIntent, in context: Context) async -> CarPinEntry {
