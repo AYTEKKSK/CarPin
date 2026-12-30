@@ -40,5 +40,4 @@ workflows:
           cd ipa && zip -qry CarPin.ipa Payload
           ls -lh CarPin.ipa
     artifacts:
-      - path: ipa/CarPin.ipa
-        type: file
+      - ipa/CarPin.ipa
