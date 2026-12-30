@@ -18,13 +18,13 @@ import WidgetKit
 
 struct CarPinIntent: WidgetConfigurationIntent {
     @Parameter(title: "1. Uygulama")
-    var first: AppEntity?
+    var first: CarPinAppEntity?
 
     @Parameter(title: "2. Uygulama")
-    var second: AppEntity?
+    var second: CarPinAppEntity?
 
     @Parameter(title: "3. Uygulama")
-    var third: AppEntity?
+    var third: CarPinAppEntity?
 
     static var parameterSummary: some ParameterSummary {
         Summary("Sabit uygulamalar") {
@@ -35,7 +35,7 @@ struct CarPinIntent: WidgetConfigurationIntent {
     }
 }
 
-struct AppEntity: AppEntity, Identifiable {
+struct CarPinAppEntity: AppEntity, Identifiable {
     static var typeDisplayRepresentation: TypeDisplayRepresentation = "Uygulama"
     static var defaultQuery = AppEntityQuery()
 
@@ -52,42 +52,42 @@ struct AppEntity: AppEntity, Identifiable {
         URL(string: scheme) ?? URL(string: "maps://")!
     }
 
-    static var defaultAppEntity: AppEntity {
-        AppEntity(id: "maps", name: "Apple Harita", symbol: "map.fill", scheme: "maps://")
+    static var defaultAppEntity: CarPinAppEntity {
+        CarPinAppEntity(id: "maps", name: "Apple Harita", symbol: "map.fill", scheme: "maps://")
     }
 }
 
 struct AppEntityQuery: EntityQuery {
-    func entities(for identifiers: [String]) async throws -> [AppEntity] {
+    func entities(for identifiers: [String]) async throws -> [CarPinAppEntity] {
         allApps.filter { identifiers.contains($0.id) }
     }
 
-    func suggestedEntities() async throws -> [AppEntity] {
+    func suggestedEntities() async throws -> [CarPinAppEntity] {
         allApps
     }
 
-    func defaultResult() async -> AppEntity? { AppEntity.defaultAppEntity }
+    func defaultResult() async -> CarPinAppEntity? { CarPinAppEntity.defaultAppEntity }
 
-    private var allApps: [AppEntity] {
+    private var allApps: [CarPinAppEntity] {
         [
-            AppEntity(id: "maps", name: "Apple Harita", symbol: "map.fill", scheme: "maps://"),
-            AppEntity(id: "carvid", name: "CarVid", symbol: "play.rectangle.fill", scheme: "roveplayer://"),
-            AppEntity(id: "gemini", name: "Gemini", symbol: "sparkles", scheme: "googlegemini://"),
-            AppEntity(id: "chatgpt", name: "ChatGPT", symbol: "bubble.left.fill", scheme: "chatgpt://"),
-            AppEntity(id: "googlemaps", name: "Google Maps", symbol: "map", scheme: "comgooglemaps://"),
-            AppEntity(id: "radio", name: "Radyo Kedisi", symbol: "dot.radiowaves.left.and.right", scheme: "radyokedisi://"),
-            AppEntity(id: "mytuner", name: "myTuner Radio", symbol: "antenna.radiowaves.left.and.right", scheme: "mytunerradio://"),
-            AppEntity(id: "spotify", name: "Spotify", symbol: "music.note", scheme: "spotify://"),
-            AppEntity(id: "waze", name: "Waze", symbol: "car.fill", scheme: "waze://"),
-            AppEntity(id: "phone", name: "Telefon", symbol: "phone.fill", scheme: "tel://"),
-            AppEntity(id: "messages", name: "Mesajlar", symbol: "message.fill", scheme: "sms://")
+            CarPinAppEntity(id: "maps", name: "Apple Harita", symbol: "map.fill", scheme: "maps://"),
+            CarPinAppEntity(id: "carvid", name: "CarVid", symbol: "play.rectangle.fill", scheme: "roveplayer://"),
+            CarPinAppEntity(id: "gemini", name: "Gemini", symbol: "sparkles", scheme: "googlegemini://"),
+            CarPinAppEntity(id: "chatgpt", name: "ChatGPT", symbol: "bubble.left.fill", scheme: "chatgpt://"),
+            CarPinAppEntity(id: "googlemaps", name: "Google Maps", symbol: "map", scheme: "comgooglemaps://"),
+            CarPinAppEntity(id: "radio", name: "Radyo Kedisi", symbol: "dot.radiowaves.left.and.right", scheme: "radyokedisi://"),
+            CarPinAppEntity(id: "mytuner", name: "myTuner Radio", symbol: "antenna.radiowaves.left.and.right", scheme: "mytunerradio://"),
+            CarPinAppEntity(id: "spotify", name: "Spotify", symbol: "music.note", scheme: "spotify://"),
+            CarPinAppEntity(id: "waze", name: "Waze", symbol: "car.fill", scheme: "waze://"),
+            CarPinAppEntity(id: "phone", name: "Telefon", symbol: "phone.fill", scheme: "tel://"),
+            CarPinAppEntity(id: "messages", name: "Mesajlar", symbol: "message.fill", scheme: "sms://")
         ]
     }
 }
 
 struct CarPinEntry: TimelineEntry {
     let date: Date
-    let slots: [AppEntity]
+    let slots: [CarPinAppEntity]
 }
 
 struct CarPinProvider: AppIntentTimelineProvider {
@@ -104,13 +104,13 @@ struct CarPinProvider: AppIntentTimelineProvider {
         return Timeline(entries: [entry], policy: .never)
     }
 
-    static let defaultSlots: [AppEntity] = [
-        AppEntity(id: "maps", name: "Harita", symbol: "map.fill", scheme: "maps://"),
-        AppEntity(id: "carvid", name: "CarVid", symbol: "play.rectangle.fill", scheme: "roveplayer://"),
-        AppEntity(id: "gemini", name: "Gemini", symbol: "sparkles", scheme: "googlegemini://")
+    static let defaultSlots: [CarPinAppEntity] = [
+        CarPinAppEntity(id: "maps", name: "Harita", symbol: "map.fill", scheme: "maps://"),
+        CarPinAppEntity(id: "carvid", name: "CarVid", symbol: "play.rectangle.fill", scheme: "roveplayer://"),
+        CarPinAppEntity(id: "gemini", name: "Gemini", symbol: "sparkles", scheme: "googlegemini://")
     ]
 
-    private func slots(from configuration: CarPinIntent) -> [AppEntity] {
+    private func slots(from configuration: CarPinIntent) -> [CarPinAppEntity] {
         let picked = [configuration.first, configuration.second, configuration.third].compactMap { $0 }
         if picked.isEmpty {
             return Self.defaultSlots
@@ -179,9 +179,6 @@ struct CarPinWidget: Widget {
         .configurationDisplayName("CarPin - sabit 3 uygulama")
         .description("CarPlay dashboard'unda sabit kalsin istedigin 3 uygulama icin sabit panel.")
         .supportedFamilies([.systemSmall, .systemMedium])
-        // Bu widget arac ekraninda tam kullanilabilir oldugu icin CarPlay'de
-        // "disfavored" (optimize edilmemis) olarak isaretlenmemeli.
-        .disfavoredLocations([], for: [.systemSmall, .systemMedium])
     }
 }
 

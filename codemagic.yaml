@@ -1,0 +1,44 @@
+# Codemagic pipeline: unsigned iOS .ipa (CarPin widget).
+# GitHub Actions macOS kuyrugu yerine kullanilir (kuyruk yok, 250 dk/ay ucretsiz).
+workflows:
+  ios_unsigned_ipa:
+    name: CarPin unsigned ipa
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    scripts:
+      - name: Install XcodeGen
+        script: |
+          brew install xcodegen
+      - name: Generate Xcode project
+        script: |
+          xcodegen generate --spec project.yml
+      - name: Build unsigned app
+        script: |
+          set -e
+          xcodebuild \
+            -project CarPin.xcodeproj \
+            -scheme CarPin \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            -archivePath build/CarPin.xcarchive \
+            archive
+          APP=$(find build/Products -name "CarPin.app" -type d | head -1)
+          echo "APP=$APP"
+          test -n "$APP"
+          if [ ! -d "$APP/PlugIns" ]; then
+            echo "ERROR: PlugIns (widget extension) klasoru bulunamadi"
+            ls -la "$APP"
+            exit 1
+          fi
+          ls -la "$APP/PlugIns"
+          mkdir -p ipa/Payload
+          cp -R "$APP" ipa/Payload/
+          cd ipa && zip -qry CarPin.ipa Payload
+          ls -lh CarPin.ipa
+    artifacts:
+      - path: ipa/CarPin.ipa
+        type: file
