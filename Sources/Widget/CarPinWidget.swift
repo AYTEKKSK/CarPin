@@ -164,6 +164,9 @@ struct CarPinWidget: Widget {
         .configurationDisplayName("CarPin — sabit 3 uygulama")
         .description("CarPlay dashboard'unda sabit kalsin istedigin 3 uygulama icin sabit panel.")
         .supportedFamilies([.systemSmall, .systemMedium])
+        // Bu widget arac ekraninda tam kullanilabilir oldugu icin CarPlay'de
+        // "disfavored" (optimize edilmemis) olarak isaretlenmemeli.
+        .disfavoredLocations([], for: [.systemSmall, .systemMedium])
     }
 }
 
