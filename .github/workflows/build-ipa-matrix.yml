@@ -1,7 +1,8 @@
 name: CarPin matrix build (unsigned ipa)
 # Builds on macos-latest. Output: CarPin-ipa artifact containing an unsigned .ipa.
 # Since the .ipa is unsigned, install it on the iPhone with Sideloadly or AltStore.
-on:\r\n  workflow_dispatch:
+on:
+  workflow_dispatch:
   push:
     branches:
       - main
