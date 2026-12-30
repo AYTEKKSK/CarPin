@@ -1,0 +1,69 @@
+﻿name: CarPin macos-14 build (unsigned ipa)
+# Builds on macos-latest. Output: CarPin-ipa artifact containing an unsigned .ipa.
+# Since the .ipa is unsigned, install it on the iPhone with Sideloadly or AltStore.
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    tags:
+      - "v*"
+
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate --spec project.yml
+
+      - name: Archive unsigned app
+        run: |
+          xcodebuild \
+            -project CarPin.xcodeproj \
+            -scheme CarPin \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            -archivePath build/CarPin.xcarchive \
+            archive
+
+      - name: Locate app bundle
+        id: app
+        run: |
+          APP=$(find build -name "CarPin.app" -type d | head -1)
+          echo "APP_PATH=$APP" >> "$GITHUB_OUTPUT"
+          echo "Found: $APP"
+
+      - name: Verify widget extension is embedded
+        run: |
+          APP="${{ steps.app.outputs.APP_PATH }}"
+          echo "App contents:"
+          ls -la "$APP"
+          if [ ! -d "$APP/PlugIns" ]; then
+            echo "ERROR: PlugIns (widget extension) klasoru bulunamadi"
+            exit 1
+          fi
+          ls -la "$APP/PlugIns"
+          echo "Widget extension embedded OK"
+
+      - name: Package unsigned ipa
+        run: |
+          APP="${{ steps.app.outputs.APP_PATH }}"
+          mkdir -p ipa/Payload
+          cp -R "$APP" ipa/Payload/
+          cd ipa && zip -qry CarPin.ipa Payload
+          ls -lh CarPin.ipa
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: CarPin-ipa
+          path: ipa/CarPin.ipa
