@@ -1,27 +1,37 @@
 import SwiftUI
+import UIKit
+
+struct CarPinSlot: Identifiable {
+    let id: String
+    let symbol: String
+    let name: String
+    let scheme: String
+}
 
 struct ContentView: View {
-    private let slots: [(String, String, String)] = [
-        ("map.fill", "Apple Harita", "maps://"),
-        ("play.rectangle.fill", "CarVid", "roveplayer://"),
-        ("sparkles", "Gemini", "googlegemini://")
+    private let slots: [CarPinSlot] = [
+        CarPinSlot(id: "maps", symbol: "map.fill", name: "Apple Harita", scheme: "maps://"),
+        CarPinSlot(id: "carvid", symbol: "play.rectangle.fill", name: "CarVid", scheme: "roveplayer://"),
+        CarPinSlot(id: "gemini", symbol: "sparkles", name: "Gemini", scheme: "googlegemini://")
     ]
 
     var body: some View {
         NavigationStack {
             List {
                 Section("Sabit 3'lu panel") {
-                    ForEach(slots, id: \.1) { symbol, name, scheme in
+                    ForEach(slots) { slot in
                         HStack(spacing: 12) {
-                            Image(systemName: symbol)
+                            Image(systemName: slot.symbol)
                                 .frame(width: 26)
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(name).font(.body.weight(.medium))
-                                Text(scheme).font(.caption.monospaced()).foregroundStyle(.secondary)
+                                Text(slot.name).font(.body.weight(.medium))
+                                Text(slot.scheme).font(.caption.monospaced()).foregroundStyle(.secondary)
                             }
                             Spacer()
                             Button("Ac") {
-                                if let u = URL(string: scheme) { UIApplication.shared.open(u) }
+                                if let url = URL(string: slot.scheme) {
+                                    UIApplication.shared.open(url)
+                                }
                             }
                             .buttonStyle(.bordered)
                         }

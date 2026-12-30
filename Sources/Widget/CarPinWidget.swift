@@ -17,6 +17,9 @@ import WidgetKit
 //   Gemini       -> googlegemini:// (bundle: com.google.gemini)
 
 struct CarPinIntent: WidgetConfigurationIntent {
+    static var title: LocalizedStringResource = "CarPin"
+    static var description = IntentDescription("Sabit kalmasini istedigin 3 uygulamayi sec")
+
     @Parameter(title: "1. Uygulama")
     var first: CarPinAppEntity?
 
