@@ -1,0 +1,54 @@
+name: CarPin iOS build (imzasız .ipa)
+# macos-latest üzerinde derler. Çıktı: CarPin-ipa artifact (imzasız .ipa).
+# İmzalama yapılmadığı için .ipa'yı telefona yüklemek için Sideloadly / AltStore gerekir.
+on:
+  workflow_dispatch:
+  push:
+    branches: ["main"]
+    tags: ["v*"]
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: XcodeGen
+        run: |
+          brew install xcodegen
+          xcodegen generate --spec project.yml
+
+      - name: Derle (imzasız arşiv)
+        run: |
+          xcodebuild \
+            -project CarPin.xcodeproj \
+            -scheme CarPin \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            -archivePath build/CarPin.xcarchive \
+            archive
+
+      - name: .app dosyasini bul
+        id: app
+        run: |
+          APP=$(find build -name "CarPin.app" -type d | head -1)
+          echo "APP_PATH=$APP" >> "$GITHUB_OUTPUT"
+          echo "Bulunan: $APP"
+
+      - name: Imzasiz .ipa uret
+        run: |
+          APP="${{ steps.app.outputs.APP_PATH }}"
+          mkdir -p ipa/Payload
+          cp -R "$APP" ipa/Payload/
+          cd ipa && zip -qry CarPin.ipa Payload
+          ls -lh CarPin.ipa
+
+      - name: Ciktiyi yukle
+        uses: actions/upload-artifact@v4
+        with:
+          name: CarPin-ipa
+          path: ipa/CarPin.ipa
