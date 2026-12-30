@@ -1,11 +1,13 @@
-name: CarPin iOS build (imzasız .ipa)
-# macos-latest üzerinde derler. Çıktı: CarPin-ipa artifact (imzasız .ipa).
-# İmzalama yapılmadığı için .ipa'yı telefona yüklemek için Sideloadly / AltStore gerekir.
+name: CarPin iOS build (unsigned ipa)
+# Builds on macos-latest. Output: CarPin-ipa artifact containing an unsigned .ipa.
+# Since the .ipa is unsigned, install it on the iPhone with Sideloadly or AltStore.
 on:
   workflow_dispatch:
   push:
-    branches: ["main"]
-    tags: ["v*"]
+    branches:
+      - main
+    tags:
+      - "v*"
 
 jobs:
   build:
@@ -13,12 +15,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: XcodeGen
-        run: |
-          brew install xcodegen
-          xcodegen generate --spec project.yml
+      - name: Install XcodeGen
+        run: brew install xcodegen
 
-      - name: Derle (imzasız arşiv)
+      - name: Generate Xcode project
+        run: xcodegen generate --spec project.yml
+
+      - name: Archive unsigned app
         run: |
           xcodebuild \
             -project CarPin.xcodeproj \
@@ -32,14 +35,14 @@ jobs:
             -archivePath build/CarPin.xcarchive \
             archive
 
-      - name: .app dosyasini bul
+      - name: Locate app bundle
         id: app
         run: |
           APP=$(find build -name "CarPin.app" -type d | head -1)
           echo "APP_PATH=$APP" >> "$GITHUB_OUTPUT"
-          echo "Bulunan: $APP"
+          echo "Found: $APP"
 
-      - name: Imzasiz .ipa uret
+      - name: Package unsigned ipa
         run: |
           APP="${{ steps.app.outputs.APP_PATH }}"
           mkdir -p ipa/Payload
@@ -47,7 +50,7 @@ jobs:
           cd ipa && zip -qry CarPin.ipa Payload
           ls -lh CarPin.ipa
 
-      - name: Ciktiyi yukle
+      - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
           name: CarPin-ipa
