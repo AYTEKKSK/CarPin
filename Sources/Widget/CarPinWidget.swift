@@ -92,11 +92,7 @@ struct CarPinEntry: TimelineEntry {
 
 struct CarPinProvider: AppIntentTimelineProvider {
     func placeholder(in context: Context) -> CarPinEntry {
-        CarPinEntry(date: Date(), slots: [
-            AppEntity(id: "maps", name: "Harita", symbol: "map.fill", scheme: "maps://"),
-            AppEntity(id: "carvid", name: "CarVid", symbol: "play.rectangle.fill", scheme: "roveplayer://"),
-            AppEntity(id: "gemini", name: "Gemini", symbol: "sparkles", scheme: "googlegemini://")
-        ])
+        CarPinEntry(date: Date(), slots: defaultSlots)
     }
 
     func snapshot(for configuration: CarPinIntent, in context: Context) async -> CarPinEntry {
@@ -108,15 +104,16 @@ struct CarPinProvider: AppIntentTimelineProvider {
         return Timeline(entries: [entry], policy: .never)
     }
 
+    static let defaultSlots: [AppEntity] = [
+        AppEntity(id: "maps", name: "Harita", symbol: "map.fill", scheme: "maps://"),
+        AppEntity(id: "carvid", name: "CarVid", symbol: "play.rectangle.fill", scheme: "roveplayer://"),
+        AppEntity(id: "gemini", name: "Gemini", symbol: "sparkles", scheme: "googlegemini://")
+    ]
+
     private func slots(from configuration: CarPinIntent) -> [AppEntity] {
         let picked = [configuration.first, configuration.second, configuration.third].compactMap { $0 }
         if picked.isEmpty {
-            // Yapilandirma yapilmadiysa varsayilan sabit uc: Harita / CarVid / Gemini.
-            return [
-                AppEntity(id: "maps", name: "Harita", symbol: "map.fill", scheme: "maps://"),
-                AppEntity(id: "carvid", name: "CarVid", symbol: "play.rectangle.fill", scheme: "roveplayer://"),
-                AppEntity(id: "gemini", name: "Gemini", symbol: "sparkles", scheme: "googlegemini://")
-            ]
+            return Self.defaultSlots
         }
         return Array(picked.prefix(3))
     }
@@ -127,25 +124,43 @@ struct CarPinWidgetView: View {
     @Environment(\.widgetFamily) private var family
 
     var body: some View {
-        HStack(spacing: 10) {
-            ForEach(entry.slots) { slot in
-                Link(destination: slot.runURL) {
-                    VStack(spacing: 6) {
-                        Image(systemName: slot.symbol)
-                            .font(.system(size: family == .systemSmall ? 22 : 26, weight: .semibold))
-                        Text(slot.name)
-                            .font(.caption2.weight(.medium))
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.7)
+        Group {
+            if family == .systemSmall {
+                // CarPlay'daki kucuk widget alani dar: 3 buton dikey siralanir.
+                VStack(spacing: 4) {
+                    ForEach(entry.slots) { slot in
+                        Link(destination: slot.runURL) {
+                            HStack(spacing: 5) {
+                                Image(systemName: slot.symbol)
+                                    .font(.system(size: 13, weight: .bold))
+                                Text(slot.name)
+                                    .font(.system(size: 10, weight: .semibold))
+                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.6)
+                            }
+                            .frame(maxWidth: .infinity)
+                        }
                     }
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 6)
-                    .background(.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 10))
                 }
-            }
-            if entry.slots.isEmpty {
-                Text("Uygulama sec")
-                    .font(.caption)
+                .padding(.vertical, 2)
+            } else {
+                HStack(spacing: 10) {
+                    ForEach(entry.slots) { slot in
+                        Link(destination: slot.runURL) {
+                            VStack(spacing: 6) {
+                                Image(systemName: slot.symbol)
+                                    .font(.system(size: 26, weight: .semibold))
+                                Text(slot.name)
+                                    .font(.caption2.weight(.medium))
+                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.7)
+                            }
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 6)
+                            .background(.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 10))
+                        }
+                    }
+                }
             }
         }
         .padding(.horizontal, 6)
@@ -161,7 +176,7 @@ struct CarPinWidget: Widget {
             CarPinWidgetView(entry: entry)
                 .containerBackground(.fill.tertiary, for: .widget)
         }
-        .configurationDisplayName("CarPin — sabit 3 uygulama")
+        .configurationDisplayName("CarPin - sabit 3 uygulama")
         .description("CarPlay dashboard'unda sabit kalsin istedigin 3 uygulama icin sabit panel.")
         .supportedFamilies([.systemSmall, .systemMedium])
         // Bu widget arac ekraninda tam kullanilabilir oldugu icin CarPlay'de
