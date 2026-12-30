@@ -92,7 +92,11 @@ struct CarPinEntry: TimelineEntry {
 
 struct CarPinProvider: AppIntentTimelineProvider {
     func placeholder(in context: Context) -> CarPinEntry {
-        CarPinEntry(date: Date(), slots: [AppEntity.defaultAppEntity])
+        CarPinEntry(date: Date(), slots: [
+            AppEntity(id: "maps", name: "Harita", symbol: "map.fill", scheme: "maps://"),
+            AppEntity(id: "carvid", name: "CarVid", symbol: "play.rectangle.fill", scheme: "roveplayer://"),
+            AppEntity(id: "gemini", name: "Gemini", symbol: "sparkles", scheme: "googlegemini://")
+        ])
     }
 
     func snapshot(for configuration: CarPinIntent, in context: Context) async -> CarPinEntry {
@@ -107,7 +111,12 @@ struct CarPinProvider: AppIntentTimelineProvider {
     private func slots(from configuration: CarPinIntent) -> [AppEntity] {
         let picked = [configuration.first, configuration.second, configuration.third].compactMap { $0 }
         if picked.isEmpty {
-            return [AppEntity.defaultAppEntity]
+            // Yapilandirma yapilmadiysa varsayilan sabit uc: Harita / CarVid / Gemini.
+            return [
+                AppEntity(id: "maps", name: "Harita", symbol: "map.fill", scheme: "maps://"),
+                AppEntity(id: "carvid", name: "CarVid", symbol: "play.rectangle.fill", scheme: "roveplayer://"),
+                AppEntity(id: "gemini", name: "Gemini", symbol: "sparkles", scheme: "googlegemini://")
+            ]
         }
         return Array(picked.prefix(3))
     }
